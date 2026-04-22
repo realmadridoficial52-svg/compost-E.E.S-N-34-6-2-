@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Compost Challenge</title>
+<style>
+:root{--verde:#2ecc71;--naranja:#ff9800;--rojo:#e74c3c;}
+body{font-family:Segoe UI,sans-serif;display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0;background:#0f2a1d;}
+#game-container{background:rgba(255,255,255,.95);padding:20px;border-radius:18px;width:90%;max-width:460px;text-align:center;box-shadow:0 20px 40px rgba(0,0,0,.35)}
+.hidden{display:none}.opcion{display:block;width:100%;padding:12px;margin:8px 0;border:none;border-radius:12px;cursor:pointer;font-weight:bold;background:#e0e0e0}.opcion:hover{transform:scale(1.02)}
+.img-pregunta{width:100%;height:220px;object-fit:cover;border-radius:14px;margin-bottom:12px}.stats{font-size:.9em;margin-bottom:8px}
+.levels{display:flex;flex-direction:column;gap:10px;margin-top:15px}.level-card{padding:12px;border-radius:12px;font-weight:bold;cursor:pointer;color:#fff}.facil{background:var(--verde)}.medio{background:var(--naranja)}.dificil{background:var(--rojo)}
+input{padding:10px;border-radius:10px;border:1px solid #ccc;width:90%}
+</style>
+</head>
+<body>
+<div id="game-container">
+<div id="screen-login">
+<h1>🌱 Compost Challenge</h1>
+<div>E.E.S N°34</div>
+<input id="nombre" placeholder="Nombre">
+<div class="levels">
+<div class="level-card facil" onclick="startLevel('facil')">🌿 Nivel Fácil</div>
+<div class="level-card medio" onclick="startLevel('medio')">🍂 Nivel Medio</div>
+<div class="level-card dificil" onclick="startLevel('dificil')">🔥 Nivel Difícil</div>
+</div>
+</div>
+<div id="screen-quiz" class="hidden">
+<div class="stats">Pregunta <span id="qnum">1</span></div>
+<img id="img" class="img-pregunta" alt="Pregunta">
+<h3 id="txt"></h3>
+<div id="opts"></div>
+</div>
+<div id="end" class="hidden"><h2>Resultados</h2><div id="res"></div></div>
+</div>
+<script>
+function svgCard(emoji,bg){return `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='220'><rect width='100%' height='100%' rx='18' fill='${bg}'/><text x='50%' y='55%' font-size='96' text-anchor='middle'>${emoji}</text></svg>`}
+const realImgs={banana:svgCard('🍌','%23fff3a0'),manzana:svgCard('🍎','%23ffd6d6'),hojas:svgCard('🍂','%23d9f2d9'),pasto:svgCard('🌿','%23c8f7c5'),huevo:svgCard('🥚','%23fff8d0'),plastico:svgCard('🧴','%23d9ecff'),vidrio:svgCard('🍶','%23d7ffff'),carton:svgCard('📦','%23ead3a2'),cafe:svgCard('☕','%23d7ccc8'),madera:svgCard('🪵','%23bc8f6f'),lata:svgCard('🥫','%23e0e0e0'),bateria:svgCard('🔋','%23ffcdd2'),pc:svgCard('💻','%23e1bee7'),aceite:svgCard('🛢️','%23ffe082'),panal:svgCard('🍼','%23f8bbd0')};
+const C='Sirve para Compost ♻️',R='Sirve para Reciclaje 🔄',N='No sirve ❌',D='Depende ⚠️';
+const db={
+facil:[
+{t:'Banana 🍌 ¿Sirve para compost o reciclaje?',img:realImgs.banana,correct:C},{t:'Manzana 🍎 ¿Sirve para compost o reciclaje?',img:realImgs.manzana,correct:C},{t:'Hojas 🍂 ¿Sirve para compost o reciclaje?',img:realImgs.hojas,correct:C},{t:'Pasto 🌿 ¿Sirve para compost o reciclaje?',img:realImgs.pasto,correct:C},{t:'Cáscara de huevo 🥚 ¿Sirve para compost o reciclaje?',img:realImgs.huevo,correct:C},{t:'Plástico 🧴 ¿Sirve para compost o reciclaje?',img:realImgs.plastico,correct:N},{t:'Vidrio 🍶 ¿Sirve para compost o reciclaje?',img:realImgs.vidrio,correct:R},{t:'Cartón 📦 ¿Sirve para compost o reciclaje?',img:realImgs.carton,correct:R},{t:'Botella plástica 🧴 ¿Sirve para compost o reciclaje?',img:realImgs.plastico,correct:R},{t:'Ramas secas 🌿 ¿Sirve para compost o reciclaje?',img:realImgs.pasto,correct:C}
+],
+medio:[
+{t:'Café usado ☕ ¿Sirve para compost o reciclaje?',img:realImgs.cafe,correct:C},{t:'Madera limpia 🪵 ¿Sirve para compost o reciclaje?',img:realImgs.madera,correct:C},{t:'Comida sobrante 🍎 ¿Sirve para compost o reciclaje?',img:realImgs.manzana,correct:C},{t:'Papel limpio 📄 ¿Sirve para compost o reciclaje?',img:realImgs.carton,correct:R},{t:'Cartón húmedo 📦 ¿Sirve para compost o reciclaje?',img:realImgs.carton,correct:C},{t:'Metal oxidado 🥫 ¿Sirve para compost o reciclaje?',img:realImgs.lata,correct:R},{t:'Huesos 🦴 ¿Sirve para compost o reciclaje?',img:realImgs.huevo,correct:D},{t:'Vidrio entero 🍶 ¿Sirve para compost o reciclaje?',img:realImgs.vidrio,correct:R},{t:'Plástico sucio 🧴 ¿Sirve para compost o reciclaje?',img:realImgs.plastico,correct:D},{t:'Lata 🥫 ¿Sirve para compost o reciclaje?',img:realImgs.lata,correct:R}
+],
+dificil:[
+{t:'Batería 🔋 ¿Sirve para compost o reciclaje?',img:realImgs.bateria,correct:N},{t:'Residuos electrónicos 💻 ¿Sirve para compost o reciclaje?',img:realImgs.pc,correct:N},{t:'Aceite usado 🛢️ ¿Sirve para compost o reciclaje?',img:realImgs.aceite,correct:N},{t:'Pañal 🍼 ¿Sirve para compost o reciclaje?',img:realImgs.panal,correct:N},{t:'Plástico industrial 🧴 ¿Sirve para compost o reciclaje?',img:realImgs.plastico,correct:D},{t:'Madera pintada 🪵 ¿Sirve para compost o reciclaje?',img:realImgs.madera,correct:N},{t:'Basura mixta 🗑️ ¿Sirve para compost o reciclaje?',img:realImgs.carton,correct:D},{t:'Vidrio industrial 🍶 ¿Sirve para compost o reciclaje?',img:realImgs.vidrio,correct:R},{t:'Cartón con tinta 📦 ¿Sirve para compost o reciclaje?',img:realImgs.carton,correct:D},{t:'Telgopor 🥡 ¿Sirve para compost o reciclaje?',img:realImgs.plastico,correct:N}
+]};
+let pool=[],i=0,ok=0;const options=[C,R,N,D];
+function shuffle(a){return [...a].sort(()=>Math.random()-0.5)}
+function startLevel(level){pool=shuffle(db[level]||db.facil);i=0;ok=0;document.getElementById('screen-login').classList.add('hidden');document.getElementById('screen-quiz').classList.remove('hidden');document.getElementById('end').classList.add('hidden');show()}
+function show(){if(i>=pool.length){end();return;}const q=pool[i];document.getElementById('qnum').textContent=i+1;document.getElementById('txt').textContent=q.t;document.getElementById('img').src=q.img||realImgs.carton;const c=document.getElementById('opts');c.innerHTML='';shuffle(options).forEach(opt=>{const b=document.createElement('button');b.className='opcion';b.textContent=opt;b.onclick=()=>check(opt,b);c.appendChild(b);});}
+function check(ans,btn){const q=pool[i];const good=ans===q.correct;document.querySelectorAll('.opcion').forEach(b=>b.disabled=true);document.querySelectorAll('.opcion').forEach(b=>{if(b.textContent===q.correct)b.style.background='#2ecc71';});if(!good)btn.style.background='#e74c3c';if(good)ok++;i++;setTimeout(show,700)}
+function end(){document.getElementById('screen-quiz').classList.add('hidden');document.getElementById('end').classList.remove('hidden');const percent=Math.round(ok/pool.length*100);const name=document.getElementById('nombre').value||'Jugador';let ranking=JSON.parse(localStorage.getItem('ranking')||'[]');ranking.push({name,percent});ranking.sort((a,b)=>b.percent-a.percent);ranking=ranking.slice(0,10);localStorage.setItem('ranking',JSON.stringify(ranking));let html=`<p>✔ ${ok}/${pool.length} correctas</p><p>📊 ${percent}%</p><h3>🏆 Ranking</h3>`;ranking.forEach((r,idx)=>html+=`<p>${idx+1}. ${r.name} - ${r.percent}%</p>`);html+='<button class="opcion" onclick="location.reload()">Volver al menú</button>';document.getElementById('res').innerHTML=html;}
+</script>
+</body>
+</html>
